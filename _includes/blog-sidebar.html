@@ -1,0 +1,76 @@
+{% assign total_posts = site.posts.size %}
+<aside class="blog-sidebar" id="blog-sidebar" aria-label="Blog archive">
+  <div class="blog-sidebar-inner">
+    <div class="blog-sidebar-header">
+      <h2 class="blog-sidebar-title">Archive</h2>
+      <p class="blog-sidebar-count">{{ total_posts }}</p>
+    </div>
+
+    <div class="blog-sort-modes">
+      <button type="button" class="blog-sort-btn is-active" data-mode="date">Date</button>
+      <button type="button" class="blog-sort-btn" data-mode="number">Post #</button>
+    </div>
+
+    <div class="blog-archive-panel is-active" data-panel="date">
+      {% assign current_year = "" %}
+      {% assign current_month = "" %}
+      {% for post in site.posts %}
+        {% assign y = post.date | date: "%Y" %}
+        {% assign m = post.date | date: "%m" %}
+        {% assign m_label = post.date | date: "%B" %}
+        {% if y != current_year %}
+          {% unless forloop.first %}
+            </ul></details>
+          {% endunless %}
+          {% assign current_year = y %}
+          {% assign current_month = "" %}
+          {% assign year_count = 0 %}
+          {% for p in site.posts %}
+            {% assign py = p.date | date: "%Y" %}
+            {% if py == y %}{% assign year_count = year_count | plus: 1 %}{% endif %}
+          {% endfor %}
+          <details class="blog-year-group" data-year="{{ y }}">
+            <summary class="blog-year-summary">
+              <span class="blog-year-name" data-filter-year="{{ y }}">{{ y }}</span>
+              <span class="blog-chip-count">{{ year_count }}</span>
+            </summary>
+            <ul class="blog-month-list">
+        {% endif %}
+        {% if m != current_month %}
+          {% assign current_month = m %}
+          {% assign month_count = 0 %}
+          {% for p in site.posts %}
+            {% assign py = p.date | date: "%Y" %}
+            {% assign pm = p.date | date: "%m" %}
+            {% if py == y and pm == m %}{% assign month_count = month_count | plus: 1 %}{% endif %}
+          {% endfor %}
+          <li>
+            <button type="button" class="blog-month-name" data-filter-year="{{ y }}" data-filter-month="{{ m }}">
+              <span>{{ m_label }}</span>
+              <span class="blog-chip-count">{{ month_count }}</span>
+            </button>
+          </li>
+        {% endif %}
+        {% if forloop.last %}
+            </ul></details>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="blog-archive-panel" data-panel="number" hidden>
+      <ul class="blog-number-list">
+        {% for post in site.posts %}
+          {% assign post_number = total_posts | minus: forloop.index0 %}
+          <li>
+            <a href="{{ post.url | relative_url }}" class="blog-nav-link{% if page.url == post.url %} is-current{% endif %}" data-filter-number="{{ post_number }}" data-post-number="{{ post_number }}">
+              <span class="blog-nav-num">#{{ post_number }}</span>
+              <span class="blog-nav-title">{{ post.title | escape }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <button type="button" class="blog-clear-filter" id="blog-clear-filter" hidden>Clear filter</button>
+  </div>
+</aside>
