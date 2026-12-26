@@ -1,18 +1,48 @@
 ---
 layout: default
 ---
-<main class="container blog-container">
-  <article class="blog-post">
-    <header>
-      <p><a href="{{ '/blog/' | relative_url }}">&larr; All posts</a></p>
-      <h1>{{ page.title | escape }}</h1>
-      <p class="blog-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time>{% if page.author %} &middot; {{ page.author | escape }}{% endif %}</p>
-      <div class="small-line"></div>
-    </header>
-    <div class="blog-content">{{ content }}</div>
-    <nav class="blog-pagination" aria-label="Other posts">
-      {% if page.previous %}<a href="{{ page.previous.url | relative_url }}">&larr; {{ page.previous.title | escape }}</a>{% endif %}
-      {% if page.next %}<a href="{{ page.next.url | relative_url }}">{{ page.next.title | escape }} &rarr;</a>{% endif %}
-    </nav>
-  </article>
+{% assign total_posts = site.posts.size %}
+{% assign post_number = "" %}
+{% for post in site.posts %}
+  {% if post.url == page.url %}
+    {% assign post_number = total_posts | minus: forloop.index0 %}
+  {% endif %}
+{% endfor %}
+<main class="container-fluid blog-shell">
+  <header class="blog-page-header blog-page-header-compact">
+    <div class="blog-page-header-copy">
+      <p class="blog-back"><a href="{{ '/blog/' | relative_url }}">&larr; All posts</a></p>
+    </div>
+    <button type="button" class="blog-archive-toggle d-lg-none" id="blog-archive-toggle" aria-expanded="false" aria-controls="blog-sidebar">
+      Browse archive
+    </button>
+  </header>
+
+  <div class="blog-layout">
+    {% include blog-sidebar.html %}
+
+    <article class="blog-post">
+      <header>
+        {% if post_number %}<span class="blog-post-badge">#{{ post_number }}</span>{% endif %}
+        <h1>{{ page.title | escape }}</h1>
+        <p class="blog-meta">
+          <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+          {% if page.author %} &middot; {{ page.author | escape }}{% endif %}
+        </p>
+        <div class="small-line"></div>
+      </header>
+      <div class="blog-content">{{ content }}</div>
+      <nav class="blog-pagination" aria-label="Other posts">
+        {% if page.previous %}
+          <a href="{{ page.previous.url | relative_url }}">&larr; {{ page.previous.title | escape }}</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        {% if page.next %}
+          <a href="{{ page.next.url | relative_url }}">{{ page.next.title | escape }} &rarr;</a>
+        {% endif %}
+      </nav>
+    </article>
+  </div>
 </main>
+<script src="{{ '/js/blog.js' | relative_url }}"></script>

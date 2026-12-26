@@ -4,18 +4,69 @@ title: Blog
 description: News and updates from Attorney Online.
 permalink: /blog/
 ---
-<main class="container blog-container">
-  <h1>BLOG</h1>
-  <p>News and updates from Attorney Online.</p>
-  <div class="small-line"></div>
-  {% for post in site.posts %}
-  <article class="blog-summary">
-    <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
-    <p class="blog-meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%B %-d, %Y' }}</time>{% if post.author %} &middot; {{ post.author | escape }}{% endif %}</p>
-    <div class="blog-content">{{ post.excerpt }}</div>
-    <a class="btn" href="{{ post.url | relative_url }}">Read more<span class="sr-only">: {{ post.title | escape }}</span></a>
-  </article>
-  {% else %}
-  <p>No posts yet. Check back soon for news and updates!</p>
-  {% endfor %}
+{% assign total_posts = site.posts.size %}
+<main class="container-fluid blog-shell">
+  <header class="blog-page-header">
+    <div class="blog-page-header-copy">
+      <h1>BLOG</h1>
+      <p>News and updates from Attorney Online.</p>
+      <div class="small-line"></div>
+    </div>
+    <button type="button" class="blog-archive-toggle d-lg-none" id="blog-archive-toggle" aria-expanded="false" aria-controls="blog-sidebar">
+      Browse archive
+    </button>
+  </header>
+
+  <div class="blog-layout">
+    {% include blog-sidebar.html %}
+
+    <section class="blog-feed" aria-label="Blog posts">
+      <div class="blog-active-filter" id="blog-active-filter" hidden>
+        <span id="blog-active-filter-label"></span>
+      </div>
+
+      <div class="blog-feed-list" id="blog-feed-list">
+        {% for post in site.posts %}
+          {% assign post_number = total_posts | minus: forloop.index0 %}
+          {% assign y = post.date | date: "%Y" %}
+          {% assign m = post.date | date: "%m" %}
+          {% assign preview = post.content | strip_html | normalize_whitespace | truncatewords: 140 %}
+          {% assign word_count = post.content | strip_html | normalize_whitespace | split: " " | size %}
+          <article
+            class="blog-summary"
+            data-year="{{ y }}"
+            data-month="{{ m }}"
+            data-month-label="{{ post.date | date: '%B' }}"
+            data-number="{{ post_number }}"
+            data-index="{{ forloop.index0 }}"
+          >
+            <div class="blog-summary-top">
+              <span class="blog-post-badge">#{{ post_number }}</span>
+              <p class="blog-meta">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
+                {% if post.author %} &middot; {{ post.author | escape }}{% endif %}
+                &middot; {{ word_count }} words
+              </p>
+            </div>
+            <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+            <div class="blog-preview">
+              <p>{{ preview }}</p>
+            </div>
+            <div class="blog-summary-actions">
+              <a class="btn" href="{{ post.url | relative_url }}">Show more<span class="sr-only">: {{ post.title | escape }}</span></a>
+            </div>
+          </article>
+        {% else %}
+          <p class="blog-empty">No posts yet. Check back soon for news and updates!</p>
+        {% endfor %}
+      </div>
+
+      <div class="blog-load-more-wrap" id="blog-load-more-wrap" hidden>
+        <button type="button" class="btn blog-load-more" id="blog-load-more">Load more</button>
+        <div class="blog-scroll-sentinel" id="blog-scroll-sentinel" aria-hidden="true"></div>
+      </div>
+      <p class="blog-feed-status" id="blog-feed-status" aria-live="polite"></p>
+    </section>
+  </div>
 </main>
+<script src="{{ '/js/blog.js' | relative_url }}"></script>
