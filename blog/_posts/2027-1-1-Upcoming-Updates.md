@@ -353,12 +353,6 @@ Chat notations allow users to send in special actions in the client chatbox, thi
   <img src="https://cdn.discordapp.com/attachments/1588229020892405892/1588263365309108456/image.png?ex=6b37f106&is=6b369f86&hm=f5c95103f19863656a554f12097ca6dd23af4c7d1970311bdb90852a21065342&" width="400">
 </p>
 
-   - It is now possible to change the font size, add text effects (bold, italic, underline, strikethrough) and more to a text message.
-
-   <p align="center">
-  <img src="https://cdn.discordapp.com/attachments/1588229020892405892/1588263365309108456/image.png?ex=6b37f106&is=6b369f86&hm=f5c95103f19863656a554f12097ca6dd23af4c7d1970311bdb90852a21065342&" width="400">
-</p>
-
 - In-client Sprite editor / Case editor
 
 The case and sprite editor allows users to edit their content and preview it at the same time, the associated jsons will be updated automatically, but manual editing is still possible.
